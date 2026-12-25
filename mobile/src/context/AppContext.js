@@ -59,8 +59,7 @@ export const AppProvider = ({ children }) => {
     })();
   }, [loadHouseData]);
 
-  const login = async (email, password) => {
-    const res = await api.login({ email, password });
+  const applySession = async (res) => {
     await AsyncStorage.setItem('@tulipa:token', res.token);
     setUser(res.user);
     setHouses(res.houses || []);
@@ -74,15 +73,10 @@ export const AppProvider = ({ children }) => {
     }
   };
 
-  const register = async (name, email, password) => {
-    const res = await api.register({ name, email, password });
-    await AsyncStorage.setItem('@tulipa:token', res.token);
-    setUser(res.user);
-    setHouses([]);
-    setActiveHouseId(null);
-    const cats = await api.getCategories();
-    setCategories(cats || []);
-  };
+  const login = async (email, password) => applySession(await api.login({ email, password }));
+  const register = async (name, email, password) => applySession(await api.register({ name, email, password }));
+  const loginWithGoogle = async (body) => applySession(await api.loginGoogle(body));
+  const loginWithFacebook = async (body) => applySession(await api.loginFacebook(body));
 
   const logout = async () => {
     await AsyncStorage.removeItem('@tulipa:token');
@@ -98,6 +92,14 @@ export const AppProvider = ({ children }) => {
   const createHouse = async (name) => {
     const house = await api.createHouse(name);
     setHouses((prev) => [...prev, house]);
+    setActiveHouseId(house.id);
+    await loadHouseData(house.id);
+    return house;
+  };
+
+  const joinHouse = async (inviteCode) => {
+    const house = await api.joinHouse(inviteCode);
+    setHouses((prev) => (prev.some((h) => h.id === house.id) ? prev : [...prev, house]));
     setActiveHouseId(house.id);
     await loadHouseData(house.id);
     return house;
@@ -126,8 +128,11 @@ export const AppProvider = ({ children }) => {
         simulationItems,
         login,
         register,
+        loginWithGoogle,
+        loginWithFacebook,
         logout,
         createHouse,
+        joinHouse,
         switchHouse,
         refreshHouseData,
       }}

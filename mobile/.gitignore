@@ -1,14 +1,9 @@
-# Dependências
 node_modules/
-
-# Expo
 .expo/
 .expo-shared/
 dist/
 web-build/
 expo-env.d.ts
-
-# Builds nativos (Android / iOS)
 *.orig.*
 *.jks
 *.p8
@@ -17,19 +12,13 @@ expo-env.d.ts
 *.mobileprovision
 android/
 ios/
-
-# Variáveis de ambiente
 .env
 .env.local
 .env.*.local
-
-# Metro / Logs
 .metro-health-check*
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# Sistema operacional e editores
 .DS_Store
 Thumbs.db
 .vscode/

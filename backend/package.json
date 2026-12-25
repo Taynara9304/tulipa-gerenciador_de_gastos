@@ -1,13 +1,12 @@
 {
   "name": "tulipa-backend",
-  "version": "1.0.0",
-  "description": "Backend API para o app Tulípa (Gestão de Gastos e Casas Compartilhadas)",
+  "version": "3.0.0",
+  "description": "Backend API completo para o app Tulípa",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate deploy",
     "prisma:push": "prisma db push",
     "seed": "node prisma/seed.js"
   },

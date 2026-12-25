@@ -1,108 +1,28 @@
-/**
- * Padroniza nomes de produtos vindos de NFC-e (cheios de siglas e cortados)
- * para nomes limpos e legíveis ao usuário, e gera uma chave normalizada
- * para evitar que o mesmo produto seja cadastrado duplicado na casa.
- */
-
 const ABBREVIATION_MAP = {
-  // Alimentos
-  'ARR': 'Arroz',
-  'ARZ': 'Arroz',
-  'PARB': 'Parboilizado',
-  'PARAB': 'Parboilizado',
-  'FEIJ': 'Feijão',
-  'MAC': 'Macarrão',
-  'ACUC': 'Açúcar',
-  'REF': 'Refinado',
-  'CRIS': 'Cristal',
-  'OL': 'Óleo',
-  'AZ': 'Azeite',
-  'EXT': 'Extrato',
-  'TOM': 'Tomate',
-  'MOL': 'Molho',
-  'FAR': 'Farinha',
-  'TRIG': 'Trigo',
-  'MAND': 'Mandioca',
-  'LEIT': 'Leite',
-  'INT': 'Integral',
-  'DESN': 'Desnatado',
-  'SEMI': 'Semidesnatado',
-  'COND': 'Condensado',
-  'CR': 'Creme',
-  'QJO': 'Queijo',
-  'MUSS': 'Mussarela',
-  'PRAT': 'Prato',
-  'PRES': 'Presunto',
-  'MANT': 'Manteiga',
-  'MARG': 'Margarina',
-  'IOG': 'Iogurte',
-  'REQ': 'Requeijão',
-  'PAO': 'Pão',
-  'FR': 'Francês',
-  'FORM': 'de Forma',
-  'BISC': 'Biscoito',
-  'BOL': 'Bolacha',
-  'CHOC': 'Chocolate',
-  'CAF': 'Café',
-  'TORR': 'Torrado',
-  'SUC': 'Suco',
-  'REFR': 'Refrigerante',
-  'REFRIG': 'Refrigerante',
-  'AG': 'Água',
-  'MIN': 'Mineral',
-  'CERV': 'Cerveja',
-  'FRANG': 'Frango',
-  'PEIT': 'Peito',
-  'CARN': 'Carne',
-  'BOV': 'Bovina',
-  'SUI': 'Suína',
-  'LING': 'Linguiça',
-  'SALS': 'Salsicha',
-  'OVOS': 'Ovos',
-  'BAT': 'Batata',
-  'CEB': 'Cebola',
-  'BAN': 'Banana',
-  'MACA': 'Maçã',
-  'LAR': 'Laranja',
-  'LIM': 'Limão',
-  // Limpeza e Higiene
-  'SAB': 'Sabão',
-  'PO': 'em Pó',
-  'LIQ': 'Líquido',
-  'DET': 'Detergente',
-  'AMAC': 'Amaciante',
-  'DESINF': 'Desinfetante',
-  'AGUA': 'Água',
-  'SANIT': 'Sanitária',
-  'PAP': 'Papel',
-  'HIG': 'Higiênico',
-  'TOAL': 'Toalha',
-  'CREM': 'Creme',
-  'DENT': 'Dental',
-  'SHAMP': 'Shampoo',
-  'SH': 'Shampoo',
-  'CONDIC': 'Condicionador',
-  'DESOD': 'Desodorante',
-  'SABON': 'Sabonete',
-  'ESPONJ': 'Esponja',
-  'ALCOOL': 'Álcool',
-  // Unidades / embalagens
-  'TP': 'Tipo',
-  'PCT': 'Pacote',
-  'UN': 'Unidade',
-  'UND': 'Unidade',
-  'CX': 'Caixa',
-  'GF': 'Garrafa',
-  'LT': 'Lata',
-  'BDJ': 'Bandeja',
-  'KG': 'kg',
-  'GR': 'g',
-  'ML': 'ml',
-  'L': 'L',
-  'TRAD': 'Tradicional',
-  'ORIG': 'Original',
-  'NAT': 'Natural',
-  'ESP': 'Especial',
+  'ARR': 'Arroz', 'ARZ': 'Arroz', 'PARB': 'Parboilizado', 'PARAB': 'Parboilizado',
+  'FEIJ': 'Feijão', 'MAC': 'Macarrão', 'ACUC': 'Açúcar', 'REF': 'Refinado',
+  'CRIS': 'Cristal', 'OL': 'Óleo', 'AZ': 'Azeite', 'EXT': 'Extrato',
+  'TOM': 'Tomate', 'MOL': 'Molho', 'FAR': 'Farinha', 'TRIG': 'Trigo',
+  'MAND': 'Mandioca', 'LEIT': 'Leite', 'INT': 'Integral', 'DESN': 'Desnatado',
+  'SEMI': 'Semidesnatado', 'COND': 'Condensado', 'CR': 'Creme', 'QJO': 'Queijo',
+  'MUSS': 'Mussarela', 'PRAT': 'Prato', 'PRES': 'Presunto', 'MANT': 'Manteiga',
+  'MARG': 'Margarina', 'IOG': 'Iogurte', 'REQ': 'Requeijão', 'PAO': 'Pão',
+  'FR': 'Francês', 'FORM': 'de Forma', 'BISC': 'Biscoito', 'BOL': 'Bolacha',
+  'CHOC': 'Chocolate', 'CAF': 'Café', 'TORR': 'Torrado', 'SUC': 'Suco',
+  'REFR': 'Refrigerante', 'REFRIG': 'Refrigerante', 'AG': 'Água', 'MIN': 'Mineral',
+  'CERV': 'Cerveja', 'FRANG': 'Frango', 'PEIT': 'Peito', 'CARN': 'Carne',
+  'BOV': 'Bovina', 'SUI': 'Suína', 'LING': 'Linguiça', 'SALS': 'Salsicha',
+  'OVOS': 'Ovos', 'BAT': 'Batata', 'CEB': 'Cebola', 'BAN': 'Banana',
+  'MACA': 'Maçã', 'LAR': 'Laranja', 'LIM': 'Limão',
+  'SAB': 'Sabão', 'PO': 'em Pó', 'LIQ': 'Líquido', 'DET': 'Detergente',
+  'AMAC': 'Amaciante', 'DESINF': 'Desinfetante', 'AGUA': 'Água', 'SANIT': 'Sanitária',
+  'PAP': 'Papel', 'HIG': 'Higiênico', 'TOAL': 'Toalha', 'CREM': 'Creme',
+  'DENT': 'Dental', 'SHAMP': 'Shampoo', 'SH': 'Shampoo', 'CONDIC': 'Condicionador',
+  'DESOD': 'Desodorante', 'SABON': 'Sabonete', 'ESPONJ': 'Esponja', 'ALCOOL': 'Álcool',
+  'TP': 'Tipo', 'PCT': 'Pacote', 'UN': 'Unidade', 'UND': 'Unidade',
+  'CX': 'Caixa', 'GF': 'Garrafa', 'LT': 'Lata', 'BDJ': 'Bandeja',
+  'KG': 'kg', 'GR': 'g', 'ML': 'ml', 'L': 'L',
+  'TRAD': 'Tradicional', 'ORIG': 'Original', 'NAT': 'Natural', 'ESP': 'Especial',
 };
 
 const LOWERCASE_WORDS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'com', 'sem', 'para']);
@@ -120,8 +40,6 @@ function normalizeKey(text) {
 
 function standardizeProductName(rawName) {
   if (!rawName || typeof rawName !== 'string') return 'Produto sem nome';
-
-  // Remove códigos iniciais ou caracteres estranhos comuns em NFC-e
   let cleaned = rawName
     .replace(/^[0-9\-\s\.\/]+/, '')
     .replace(/[\*\_\|]+/g, ' ')
@@ -131,27 +49,14 @@ function standardizeProductName(rawName) {
   const tokens = cleaned.split(' ');
   const expanded = tokens.map((token, idx) => {
     const upper = token.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (ABBREVIATION_MAP[upper]) {
-      return ABBREVIATION_MAP[upper];
-    }
-    // Mantém unidades numéricas como 500G, 1KG, 2L padronizadas
-    if (/^\d+(G|KG|ML|L)$/i.test(token)) {
-      return token.toLowerCase().replace('l', 'L');
-    }
+    if (ABBREVIATION_MAP[upper]) return ABBREVIATION_MAP[upper];
+    if (/^\d+(G|KG|ML|L)$/i.test(token)) return token.toLowerCase().replace('l', 'L');
     const lower = token.toLowerCase();
-    if (idx > 0 && LOWERCASE_WORDS.has(lower)) {
-      return lower;
-    }
+    if (idx > 0 && LOWERCASE_WORDS.has(lower)) return lower;
     return lower.charAt(0).toUpperCase() + lower.slice(1);
   });
 
-  // Evita duplicação acidental como "de de" ou "em em"
-  const result = expanded
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  return result || 'Produto sem nome';
+  return expanded.join(' ').replace(/\s+/g, ' ').trim() || 'Produto sem nome';
 }
 
 function guessCategorySlug(productName) {
@@ -170,8 +75,4 @@ function guessCategorySlug(productName) {
   return 'alimentacao';
 }
 
-module.exports = {
-  standardizeProductName,
-  normalizeKey,
-  guessCategorySlug,
-};
+module.exports = { standardizeProductName, normalizeKey, guessCategorySlug };
