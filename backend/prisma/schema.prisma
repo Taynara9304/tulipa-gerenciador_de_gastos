@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  memberships  HouseMember[]
+  resetTokens  PasswordReset[]
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model House {
+  id          String        @id @default(uuid())
+  name        String
+  inviteCode  String        @unique
+  createdAt   DateTime      @default(now())
+  members     HouseMember[]
+  bills       Bill[]
+  products    Product[]
+  purchases   Purchase[]
+  simLists    SimulationList[]
+}
+
+model HouseMember {
+  id       String   @id @default(uuid())
+  userId   String
+  houseId  String
+  role     String   @default("membro") // "adm" ou "membro"
+  joinedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  house    House    @relation(fields: [houseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, houseId])
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  slug     String    @unique
+  icon     String    @default("pricetag-outline")
+  bills    Bill[]
+  products Product[]
+}
+
+model Bill {
+  id          String    @id @default(uuid())
+  houseId     String
+  house       House     @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id])
+  name        String
+  amount      Float
+  dueDate     DateTime
+  dueDay      Int
+  status      String    @default("Pendente") // "Pendente", "Pago", "Atrasado"
+  remind      Boolean   @default(true)
+  paidAt      DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+// Catálogo de produtos ISOLADO POR CASA (houseId)
+model Product {
+  id             String         @id @default(uuid())
+  houseId        String
+  house          House          @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  categoryId     String
+  category       Category       @relation(fields: [categoryId], references: [id])
+  name           String         // Nome padronizado e legível para o usuário
+  normalizedKey  String         // Chave normalizada para evitar duplicação na leitura de NFC-e
+  rawAliases     String[]       // Nomes crus vindos de notas fiscais anteriores
+  lastUnitPrice  Float          @default(0)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  purchaseItems  PurchaseItem[]
+  simItems       SimulationItem[]
+
+  @@unique([houseId, normalizedKey])
+}
+
+model Purchase {
+  id         String         @id @default(uuid())
+  houseId    String
+  house      House          @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  store      String
+  date       DateTime       @default(now())
+  total      Float
+  qrCodeUrl  String?
+  source     String         @default("manual") // "qrcode", "manual", "simulacao"
+  createdAt  DateTime       @default(now())
+  items      PurchaseItem[]
+}
+
+model PurchaseItem {
+  id          String   @id @default(uuid())
+  purchaseId  String
+  purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  quantity    Float
+  unitPrice   Float
+  totalPrice  Float
+}
+
+model SimulationList {
+  id        String           @id @default(uuid())
+  houseId   String
+  house     House            @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  name      String           @default("Minha Lista")
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  items     SimulationItem[]
+}
+
+model SimulationItem {
+  id         String         @id @default(uuid())
+  listId     String
+  list       SimulationList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product        @relation(fields: [productId], references: [id])
+  quantity   Float          @default(1)
+  unitPrice  Float          @default(0)
+  checked    Boolean        @default(false)
+}

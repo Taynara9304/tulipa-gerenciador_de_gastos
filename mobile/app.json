@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Tulípa",
+    "slug": "tulipa-app",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#6C4AB6"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "O Tulípa precisa da câmera para ler o QR Code das notas fiscais."
+      }
+    },
+    "android": {
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permitir que o Tulípa acesse a câmera para ler QR Codes de notas fiscais."
+        }
+      ]
+    ]
+  }
+}
